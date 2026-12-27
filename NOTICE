@@ -1,0 +1,9 @@
+rdkit-typescript
+
+This independent TypeScript library uses RDKit.js from the @rdkit/rdkit
+package. RDKit.js provides the RDKit MinimalLib WebAssembly engine.
+RDKit is developed by the RDKit contributors and distributed under
+the BSD 3-Clause License.
+
+https://www.rdkit.org/
+https://github.com/rdkit/rdkit/blob/master/license.txt
