@@ -2,9 +2,11 @@
 
 Read SMILES, compare molecular fingerprints and draw matching substructures as SVG in Node.js or a browser. The [RDKit.js WebAssembly engine](https://rdkitjs.com/) runs locally. TypeScript handles graph traversal, file conversion and similarity rankings.
 
-Node.js 20+ · [Features](FEATURES.md) · [Search and conversion guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/rdkit-typescript/blob/main/FEATURES.md) · [Search and conversion guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
-## Try it locally
+<a id="try-it-locally"></a>
+
+## Quick start
 
 From the checkout, search the [sample collection](examples/molecules.smi) and rank the closest matches to ethanol.
 
