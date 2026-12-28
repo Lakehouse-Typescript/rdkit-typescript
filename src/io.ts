@@ -113,11 +113,12 @@ export function writeSdf(
 ): string {
   let text = "";
   for (const { molecule, name, properties } of records) {
-    const title = name ?? "";
+    const block = molecule.toMolBlock(name === undefined ? options : { ...options, name });
+    const title = block.slice(0, block.indexOf("\n"));
     if (/^\$\$\$\$[ \t]*$/.test(title) || /^M  END[ \t]*$/.test(title)) {
       throw new TypeError("Molecule name conflicts with an SDF delimiter");
     }
-    text += molecule.toMolBlock({ ...options, name: title }).trimEnd() + "\n";
+    text += block.trimEnd() + "\n";
     for (const [key, raw] of Object.entries(properties ?? {})) {
       if (!key || /[<>\0\r\n]/.test(key)) throw new TypeError("Invalid SDF property name");
       const value = raw.replace(/\r\n?/g, "\n");

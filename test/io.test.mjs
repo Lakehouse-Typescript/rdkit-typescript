@@ -131,6 +131,23 @@ test("SDF recovery continues at the next record and reports duplicate tags", () 
   );
 });
 
+test("SDF keeps the MOL title unless the record supplies a name", () => {
+  for (const version of ["V2000", "V3000"]) {
+    const source = rd.fromMolBlock(molecule.toMolBlock({ version, name: "Sample α" }));
+    const sdf = writeSdf(
+      [{ molecule: source }, { molecule: source, name: "Override" }, { molecule: source, name: "" }],
+      { version },
+    );
+    assert.deepEqual(
+      Array.from(rd.readSdf(sdf), (record) => record.name),
+      ["Sample α", "Override", ""],
+    );
+  }
+  const reserved = rd.fromMolBlock(molecule.toMolBlock({ name: "$$$$" }));
+  assert.throws(() => writeSdf([{ molecule: reserved }]), /SDF delimiter/);
+  assert.match(writeSdf([{ molecule: reserved, name: "Sample" }]), /^Sample\n/);
+});
+
 test("writers reject ambiguous SDF fields before returning text", () => {
   for (const properties of [
     { "x>": "" },

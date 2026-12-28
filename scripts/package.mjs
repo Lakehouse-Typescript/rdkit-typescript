@@ -25,8 +25,16 @@ try {
     "--prefer-offline",
     "./" + archive,
   ]);
+  const guide = await readFile(join(dir, "node_modules/rdkit-typescript/GUIDE.md"), "utf8");
+  assert.equal(guide, await readFile("GUIDE.md", "utf8"));
+  const errors = `
+    import { ParseError as RootError } from "rdkit-typescript";
+    import { ParseError } from "rdkit-typescript/errors";
+    if (ParseError !== RootError) throw new Error("Inconsistent ParseError exports");
+  `;
+  run(process.execPath, ["--input-type=module", "-e", errors]);
   const types = await readFile("test/types.ts", "utf8");
-  await writeFile(join(dir, "api.ts"), types.replace("../src/index.js", "rdkit-typescript"));
+  await writeFile(join(dir, "api.ts"), errors + types.replace("../src/index.js", "rdkit-typescript"));
   run(resolve("node_modules/.bin/tsc"), [
     "--strict",
     "--module",

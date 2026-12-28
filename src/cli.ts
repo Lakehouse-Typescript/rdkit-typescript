@@ -44,6 +44,14 @@ function numberOption(text: string | undefined, fallback: number, name: string) 
   return Number(text);
 }
 
+function inputFormat(file: string, from?: string) {
+  const format = from ?? (extname(file).slice(1).toLowerCase() || "smi");
+  if (format === "smi" || format === "smiles") return "smi";
+  if (format === "sdf" || format === "sd") return "sdf";
+  if (format === "mol") return "mol";
+  throw new Error("Use --from smi, sdf or mol");
+}
+
 function summary(molecule: Molecule) {
   return {
     smiles: molecule.smiles,
@@ -108,8 +116,16 @@ async function main() {
   const metric = values.metric ?? "tanimoto";
   if (!["tanimoto", "dice", "cosine"].includes(metric)) throw new Error("Unknown similarity metric");
   const similarityMetric = metric as SimilarityMetric;
-  const rd = await initRDKit();
   const [first, second] = args;
+  const format = flags[command].includes("from") ? inputFormat(first, values.from) : undefined;
+  if (command === "convert" && !["smi", "sdf", "json"].includes(values.to ?? ""))
+    throw new Error("Use --to smi, sdf or json");
+  const limit = numberOption(values.limit, Number.MAX_SAFE_INTEGER, "limit");
+  if (!Number.isSafeInteger(limit) || limit < 0)
+    throw new Error("Expected a nonnegative safe integer for --limit");
+  const threshold = numberOption(values.threshold, 0, "threshold");
+  if (threshold < 0 || threshold > 1) throw new Error("Expected --threshold between 0 and 1");
+  const rd = await initRDKit();
   const useChirality = values.chiral ?? false;
   const json = (result: unknown) => JSON.stringify(result, null, 2);
   switch (command) {
@@ -139,56 +155,36 @@ async function main() {
       });
     }
   }
-  const format = values.from ?? (extname(first).slice(1).toLowerCase() || "smi");
   const text = readFileSync(first === "-" ? 0 : first, "utf8");
   const options: ReadOptions = values["skip-invalid"]
     ? { onError: (error) => console.error(error.message) }
     : {};
   let records: Iterable<MoleculeRecord>;
-  switch (format) {
-    case "smi":
-    case "smiles":
-      records = rd.readSmiles(text, options);
-      break;
-    case "sdf":
-    case "sd":
-      records = rd.readSdf(text, options);
-      break;
-    case "mol": {
-      const block = text.replace(/^\ufeff/, "");
-      const [name] = block.split(/[\r\n]/, 1);
-      records = [{ name, molecule: rd.fromMolBlock(block), properties: {} }];
-      break;
-    }
-    default:
-      throw new Error("Use --from smi, sdf or mol");
+  if (format === "mol") {
+    const block = text.replace(/^\ufeff/, "");
+    const [name] = block.split(/[\r\n]/, 1);
+    records = [{ name, molecule: rd.fromMolBlock(block), properties: {} }];
+  } else {
+    records = format === "sdf" ? rd.readSdf(text, options) : rd.readSmiles(text, options);
   }
   if (command === "convert") {
-    switch (values.to) {
-      case "smi":
-        return writeSmiles(records);
-      case "sdf":
-        return writeSdf(records);
-      case "json":
-        return json(
-          Array.from(records, ({ name, molecule, properties }) => ({
-            name,
-            properties,
-            ...summary(molecule),
-          })),
-        );
-      default:
-        throw new Error("Use --to smi, sdf or json");
-    }
+    if (values.to === "smi") return writeSmiles(records);
+    if (values.to === "sdf") return writeSdf(records);
+    return json(
+      Array.from(records, ({ name, molecule, properties }) => ({
+        name,
+        properties,
+        ...summary(molecule),
+      })),
+    );
   }
   const lib = rd.library(records, fp);
-  const limit = numberOption(values.limit, lib.size, "limit");
   const hits =
     command === "search"
       ? lib.substructure(second, { useChirality, limit })
       : lib.similarity(rd.fromSmiles(second), {
           metric: similarityMetric,
-          threshold: numberOption(values.threshold, 0, "threshold"),
+          threshold,
           limit,
         });
   return json(

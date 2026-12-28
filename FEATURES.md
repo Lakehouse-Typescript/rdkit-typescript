@@ -17,9 +17,11 @@ Call `const rd = await initRDKit()` once per process or browser worker. `rd.vers
 | `mol.toMolBlock({ name, version })` | Choose `"V2000"`, `"V3000"` or automatic selection |
 | `mol.toInchi()`, `mol.toInchiKey()` | Generate standard InChI identifiers for supported structures |
 
-The `removeHs` parser option defaults to true for SMILES and false for mol blocks. Use one structure per call to the single-molecule readers. Collection readers accept LF and CRLF line endings and a leading byte order mark. SMILES files can include blank lines and comments starting with `#`.
+The `removeHs` parser option defaults to true for SMILES and false for mol blocks. Use one structure per call to the single-molecule readers. Collection readers accept LF, CRLF and CR line endings and a leading byte order mark. SMILES files can include blank lines and comments starting with `#`.
 
-Use a unique name per SDF property. A blank line ends each value. A line containing `$$$$` ends the record. Writers accept records containing a `molecule` plus optional `name` and `properties`. SDF preserves multiline text, Unicode and empty property values.
+Use a unique name per SDF property. A blank line ends each value. A line containing `$$$$` ends the record. Writers accept records containing a `molecule` plus optional `name` and `properties`. SDF preserves multiline text, Unicode and empty property values. `writeSdf` keeps the original MOL title when you omit `name`. Set `name` to a string to replace it or to `""` for a blank title.
+
+Import `ParseError` from `rdkit-typescript/errors` or the main package. Its `position` identifies the one-based line in a SMILES file or the one-based record in an SDF file. Pass an `onError` callback to record each error and continue reading.
 
 ## Graphs and descriptors
 

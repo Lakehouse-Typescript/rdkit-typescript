@@ -86,3 +86,21 @@ test("CLI returns a nonzero status and a concise error for invalid inputs", () =
     assert.doesNotMatch(result.stderr, /\n\s+at /);
   }
 });
+
+test("CLI validates collection options before opening the input", () => {
+  const missing = "missing-collection.smi";
+  for (const [args, option] of [
+    [["convert", missing], "--to"],
+    [["convert", missing, "--to", "other"], "--to"],
+    [["convert", missing, "--from", "other", "--to", "smi"], "--from"],
+    [["search", missing, "O", "--limit", "1.5"], "--limit"],
+    [["nearest", missing, "O", "--limit", "x"], "--limit"],
+    [["nearest", missing, "O", "--threshold", "1.1"], "--threshold"],
+    [["nearest", missing, "O", "--threshold", "NaN"], "--threshold"],
+  ]) {
+    const result = cli(args, "", 1);
+    assert.equal(result.stdout, "");
+    assert.ok(result.stderr.includes(option), result.stderr);
+    assert.doesNotMatch(result.stderr, /ENOENT/);
+  }
+});
