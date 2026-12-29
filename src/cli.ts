@@ -36,6 +36,9 @@ Use - for standard input. The file extension selects the input format.
   --metric tanimoto|dice|cosine
   --help, -h                           Show help
   --version, -v                        Show the RDKit engine version
+
+Example:
+  rdkit-ts inspect CCO
 `;
 
 function numberOption(text: string | undefined, fallback: number, name: string) {
@@ -201,6 +204,14 @@ try {
   const output = await main();
   if (output) process.stdout.write(output.endsWith("\n") ? output : output + "\n");
 } catch (error) {
-  console.error(`rdkit-ts: ${error instanceof Error ? error.message : String(error)}`);
+  let message = error instanceof Error ? error.message : String(error);
+  if (
+    error instanceof TypeError &&
+    "code" in error &&
+    String(error.code).startsWith("ERR_PARSE_ARGS_")
+  ) {
+    message = `${message.split(". To specify a positional argument")[0]}\nRun rdkit-ts --help for usage.`;
+  }
+  console.error("rdkit-ts:", message);
   process.exitCode = 1;
 }
