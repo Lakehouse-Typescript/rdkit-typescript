@@ -60,13 +60,17 @@
     "demo": "npm run build && node examples/explore.mjs",
     "format": "prettier --write src test examples/*.mjs scripts reference/*.mjs package.json tsconfig*.json",
     "format:check": "prettier --check src test examples/*.mjs scripts reference/*.mjs package.json tsconfig*.json",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "lint": "node scripts/lint.mjs",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix"
   },
   "dependencies": {
     "@rdkit/rdkit": ">=2026.3.6"
   },
   "devDependencies": {
     "@types/node": ">=20",
+    "oxlint": ">=1.95.0",
     "typescript": ">=5.7",
     "prettier": ">=3"
   },
