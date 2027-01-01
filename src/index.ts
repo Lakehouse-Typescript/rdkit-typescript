@@ -10,7 +10,7 @@ import {
 import { Molecule, type ParseOptions } from "./molecule.js";
 import type { FingerprintOptions } from "./fingerprint.js";
 
-export { ParseError, type InitOptions, type InputFormat } from "./engine.js";
+export { ParseError, type InitOptions, type InputFormat, type LoaderOptions } from "./engine.js";
 export type { Descriptors, RDKitDescriptors } from "./descriptors.js";
 export { Fingerprint, tanimoto, type FingerprintOptions, type SimilarityMetric } from "./fingerprint.js";
 export { MolecularGraph, type Atom, type Bond, type Coordinates } from "./graph.js";

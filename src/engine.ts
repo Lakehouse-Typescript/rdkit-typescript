@@ -43,11 +43,15 @@ export function withQuery<T>(rd: MainModule, smarts: string, operation: (query: 
   return usingHandle(query, operation);
 }
 
+export interface LoaderOptions {
+  locateFile?: (file: string) => string;
+}
+
 export interface InitOptions {
   /** Override the WebAssembly file location, for example after bundling. */
   wasmUrl?: string | URL;
   /** Supply a preloaded RDKit.js factory in a browser using a classic script. */
-  loader?: (options: { locateFile?: (file: string) => string }) => Promise<MainModule>;
+  loader?: (options: LoaderOptions) => Promise<MainModule>;
 }
 
 export async function loadEngine(options: InitOptions): Promise<MainModule> {

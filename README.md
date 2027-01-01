@@ -4,7 +4,7 @@ Find a substructure in a collection of molecules, rank similar compounds by fing
 
 The [RDKit.js WebAssembly engine](https://rdkitjs.com/) runs locally. TypeScript handles graph traversal, file conversion and similarity rankings.
 
-Node.js 20+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/rdkit-typescript/blob/main/FEATURES.md) · [Search and conversion guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/rdkit-typescript/blob/main/FEATURES.md) · [Search and conversion guide](GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 <a id="try-it-locally"></a>
 
@@ -52,3 +52,15 @@ The TypeScript library uses [Apache-2.0](LICENSE). The [RDKit.js dependency](htt
 After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `rdkit-ts`.
 
 Try `node dist/cli.js inspect CCO`, then compare the result with `OCC`. The two strings describe the same connectivity. Use the same pair to check how the nearest-match example handles atom order.
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The installed `rdkit-ts` command reports its compatibility version.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/rdkit-ts" --version
+```
