@@ -55,6 +55,17 @@ Try `node dist/cli.js inspect CCO`, then compare the result with `OCC`. The two 
 
 ## Install from source
 
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `rdkit-ts`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+### Test the npm archive
+
 From the repository root, install this checkout in a temporary project. The installed `rdkit-ts` command reports its compatibility version.
 
 ```sh

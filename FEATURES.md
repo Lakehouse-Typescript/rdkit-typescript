@@ -1,5 +1,9 @@
 # API guide
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
+
+[Input and output](#input-and-output) · [Graphs and descriptors](#graphs-and-descriptors) · [Substructures and drawing](#substructures-and-drawing) · [Fingerprints and search](#fingerprints-and-search)
+
 Call `const rd = await initRDKit()` once per process or browser worker. `rd.version` identifies the active chemistry engine. Passing explicit initialization options creates a separate engine instance.
 
 ## Input and output

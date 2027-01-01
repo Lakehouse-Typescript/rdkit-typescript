@@ -1,6 +1,6 @@
 # RDKit TypeScript — Search and conversion guide
 
-[Project and setup](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
 
 ## Find and draw a substructure
 
