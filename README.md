@@ -1,4 +1,4 @@
-# RDKit TypeScript
+# RDKit TypeScript - Search molecular structures with SMARTS and fingerprints
 
 Find a substructure in a collection of molecules, rank similar compounds by fingerprint or highlight a match in an SVG. The library runs in Node.js and browsers.
 

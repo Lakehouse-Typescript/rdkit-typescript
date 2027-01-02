@@ -3,6 +3,8 @@ import { describe, type Descriptors, type RDKitDescriptors } from "./descriptors
 import { integer, ParseError, usingHandle, withQuery } from "./engine.js";
 import { makeFingerprint, type Fingerprint, type FingerprintOptions } from "./fingerprint.js";
 import { MolecularGraph } from "./graph.js";
+import { type MatchOptions, type Match, matchQuery } from "./match-query.js";
+export { type MatchOptions, type Match, matchQuery } from "./match-query.js";
 
 export interface ParseOptions {
   /** Defaults to true for SMILES and false for mol blocks. */
@@ -17,17 +19,6 @@ export interface SmilesOptions {
   allHsExplicit?: boolean;
 }
 
-export interface MatchOptions {
-  useChirality?: boolean;
-  uniquify?: boolean;
-  maxMatches?: number;
-}
-
-export interface Match {
-  readonly atoms: readonly number[];
-  readonly bonds: readonly number[];
-}
-
 export interface DrawingOptions {
   width?: number;
   height?: number;
@@ -39,22 +30,6 @@ export interface DrawingOptions {
 export interface MolBlockOptions {
   version?: "V2000" | "V3000";
   name?: string;
-}
-
-export function matchQuery(mol: Mol, query: Mol, options: MatchOptions): Match[] {
-  const maxMatches = integer(options.maxMatches ?? 1000, "maxMatches", 1, 2147483647);
-  const result = JSON.parse(
-    mol.get_substruct_matches(
-      query,
-      JSON.stringify({
-        useChirality: options.useChirality ?? false,
-        uniquify: options.uniquify ?? true,
-        maxMatches,
-      }),
-    ),
-  );
-  // MinimalLib serializes an empty match collection as {}.
-  return Array.isArray(result) ? result : [];
 }
 
 export function singleLine(value: string, name: string): string {
